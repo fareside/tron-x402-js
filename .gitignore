@@ -1,0 +1,8 @@
+.claude/
+.idea/
+client/node_modules/
+client/.env
+facilitator/
+server/node_modules/
+server/.env
+node_modules/
