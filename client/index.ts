@@ -9,6 +9,8 @@ import type {
 } from "@x402/core/types";
 import { privateKeyToAccount } from "viem/accounts";
 
+// ─── Configuration ─────────────────────────────────────────────────────────────
+
 const MAINNET_CHAIN_ID = "tron:0x2b6653dc"
 const NILE_CHAIN_ID="tron:0xcd8690dc"
 
@@ -30,6 +32,18 @@ const ENDPOINTS: Record<string, string> = {
 }
 
 const ENDPOINT = ENDPOINTS[NETWORK]
+
+const MAX_UINT256 = "999999999999999999999999999999999999999999999999999999999999999999";
+
+const tronPrivateKey = process.env.TRON_PRIVATE_KEY;
+if (!tronPrivateKey) {
+  console.error("Missing TRON_PRIVATE_KEY env var");
+  process.exit(1);
+}
+
+const serverUrl = process.env.RESOURCE_SERVER_URL ?? "http://localhost:4022";
+
+const tronPermitProxyAddress = SUN2_PERMIT[NETWORK]
 
 // ─── Simple logger ────────────────────────────────────────────────────────────
 
@@ -106,14 +120,7 @@ const PERMIT2_TYPES = {
   ],
 } as const;
 
-const PERMIT2_ADDRESSES: Record<string, string> = {
-  [MAINNET_CHAIN_ID]: "TTJxU3P8rHycAyFY4kVtGNfmnMH4ezcuM9",
-  [NILE_CHAIN_ID]: "TCJjTtzwRJYPapGTdyJdKcr7MqkngRRWQx",
-};
-
 // ─── TronExactClientScheme ────────────────────────────────────────────────────
-
-const MAX_UINT256 = "999999999999999999999999999999999999999999999999999999999999999999";
 
 type ViemSignerAccount = {
   address: `0x${string}`;
@@ -305,7 +312,7 @@ class TronExactClientScheme implements SchemeNetworkClient {
     }
 
     const chainId = getTronChainId(requirements.network);
-    const permit2Base58 = PERMIT2_ADDRESSES[requirements.network];
+    const permit2Base58 = SUN2_PERMIT[requirements.network];
     if (!permit2Base58) throw new Error(`No Permit2 address for ${requirements.network}`);
 
     const permit2Hex = base58ToEvmHex(permit2Base58);
@@ -386,13 +393,6 @@ class TronExactClientScheme implements SchemeNetworkClient {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-const tronPrivateKey = process.env.TRON_PRIVATE_KEY;
-if (!tronPrivateKey) {
-  console.error("Missing TRON_PRIVATE_KEY env var");
-  process.exit(1);
-}
-
-const serverUrl = process.env.RESOURCE_SERVER_URL ?? "http://localhost:4022";
 const account = privateKeyToAccount(`0x${tronPrivateKey}` as `0x${string}`);
 
 // TronWeb with private key — used by the scheme to submit the one-time
@@ -410,8 +410,6 @@ log("client ready", {
   tronAddress: evmHexToBase58(account.address),
   serverUrl,
 });
-
-const tronPermitProxyAddress = SUN2_PERMIT[NETWORK]
 
 const scheme = new TronExactClientScheme(account, clientTronWeb, tronPermitProxyAddress);
 const client = new x402Client();
