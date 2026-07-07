@@ -14,7 +14,7 @@ import { privateKeyToAccount } from "viem/accounts";
 const MAINNET_CHAIN_ID = "tron:0x2b6653dc"
 const NILE_CHAIN_ID="tron:0xcd8690dc"
 
-const NETWORK = MAINNET_CHAIN_ID
+const NETWORK = NILE_CHAIN_ID
 
 const TRON_CHAIN_IDS: Record<string, bigint> = {
   [MAINNET_CHAIN_ID]: 728126428n, // MAINNET
@@ -24,6 +24,11 @@ const TRON_CHAIN_IDS: Record<string, bigint> = {
 const SUN2_PERMIT: Record<string, string> = {
   [MAINNET_CHAIN_ID]: "TTJxU3P8rHycAyFY4kVtGNfmnMH4ezcuM9",
   [NILE_CHAIN_ID]: "TCJjTtzwRJYPapGTdyJdKcr7MqkngRRWQx",
+}
+
+const X402_EXACT_PERMIT2_PROXY_ADDRESS: Record<string, string> = {
+  [MAINNET_CHAIN_ID]: "TNtw4Wg6uQe4bqFywtcn5qagVZesSdYBSs",
+  [NILE_CHAIN_ID]: "TTjbkCh8sC4gNTWG48iWNssrLBqZq2tiTy",
 }
 
 const ENDPOINTS: Record<string, string> = {
@@ -43,7 +48,7 @@ if (!tronPrivateKey) {
 
 const serverUrl = process.env.RESOURCE_SERVER_URL ?? "http://localhost:4022";
 
-const tronPermitProxyAddress = SUN2_PERMIT[NETWORK]
+const x402ExactPermit2ProxyAddress = X402_EXACT_PERMIT2_PROXY_ADDRESS[NETWORK]
 
 // ─── Simple logger ────────────────────────────────────────────────────────────
 
@@ -212,7 +217,7 @@ class TronExactClientScheme implements SchemeNetworkClient {
   constructor(
     private readonly account: ViemSignerAccount,
     private readonly tronWeb: TronWeb,
-    private readonly permit2ProxyAddress: string,
+    private readonly x402ExactPermitProxyAddress: string,
   ) {}
 
   async createPaymentPayload(
@@ -304,7 +309,7 @@ class TronExactClientScheme implements SchemeNetworkClient {
     x402Version: number,
     requirements: PaymentRequirements,
   ): Promise<PaymentPayloadResult> {
-    const proxyBase58 = this.permit2ProxyAddress;
+    const proxyBase58 = this.x402ExactPermitProxyAddress;
     if (!proxyBase58) {
       throw new Error(
         "x402ExactPermit2Proxy address not configured (set TRON_PERMIT2_PROXY_ADDRESS).",
@@ -411,7 +416,7 @@ log("client ready", {
   serverUrl,
 });
 
-const scheme = new TronExactClientScheme(account, clientTronWeb, tronPermitProxyAddress);
+const scheme = new TronExactClientScheme(account, clientTronWeb, x402ExactPermit2ProxyAddress);
 const client = new x402Client();
 client.register("tron:*", scheme);
 

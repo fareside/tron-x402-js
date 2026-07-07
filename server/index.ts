@@ -30,7 +30,7 @@ const assetTransferMethod = (process.env.TRON_ASSET_TRANSFER_METHOD ?? "permit2"
 const facilitatorUrl = process.env.FACILITATOR_URL ?? "http://localhost:4023";
 const MAINNET_CHAIN_ID = "tron:0x2b6653dc"
 const NILE_CHAIN_ID="tron:0xcd8690dc"
-const network: Network = MAINNET_CHAIN_ID;
+const network: Network = NILE_CHAIN_ID;
 
 const USDT_ADDRESSES = {
   [NILE_CHAIN_ID]: "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf",
