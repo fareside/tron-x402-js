@@ -14,7 +14,7 @@ import { privateKeyToAccount } from "viem/accounts";
 const MAINNET_CHAIN_ID = "tron:0x2b6653dc"
 const NILE_CHAIN_ID="tron:0xcd8690dc"
 
-const NETWORK = NILE_CHAIN_ID
+const NETWORK = MAINNET_CHAIN_ID
 
 const TRON_CHAIN_IDS: Record<string, bigint> = {
   [MAINNET_CHAIN_ID]: 728126428n, // MAINNET
