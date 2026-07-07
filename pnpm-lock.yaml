@@ -245,37 +245,6 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
-  facilitator:
-    dependencies:
-      '@hono/node-server':
-        specifier: ^1.13.8
-        version: 1.19.14(hono@4.12.25)
-      '@x402/core':
-        specifier: ^2.14.0
-        version: 2.15.0
-      dotenv:
-        specifier: ^17.4.2
-        version: 17.4.2
-      hono:
-        specifier: ^4.7.9
-        version: 4.12.25
-      tronweb:
-        specifier: ^5.3.2
-        version: 5.3.5
-      viem:
-        specifier: ^2.31.3
-        version: 2.52.2(typescript@5.9.3)(zod@3.25.76)
-    devDependencies:
-      '@types/node':
-        specifier: ^22.0.0
-        version: 22.19.21
-      tsx:
-        specifier: ^4.22.4
-        version: 4.22.4
-      typescript:
-        specifier: ^5.7.3
-        version: 5.9.3
-
   server:
     dependencies:
       '@hono/node-server':

@@ -9,6 +9,28 @@ import type {
 } from "@x402/core/types";
 import { privateKeyToAccount } from "viem/accounts";
 
+const MAINNET_CHAIN_ID = "tron:0x2b6653dc"
+const NILE_CHAIN_ID="tron:0xcd8690dc"
+
+const NETWORK = MAINNET_CHAIN_ID
+
+const TRON_CHAIN_IDS: Record<string, bigint> = {
+  [MAINNET_CHAIN_ID]: 728126428n, // MAINNET
+  [NILE_CHAIN_ID]: 3448148188n, // NILE
+};
+
+const SUN2_PERMIT: Record<string, string> = {
+  [MAINNET_CHAIN_ID]: "TTJxU3P8rHycAyFY4kVtGNfmnMH4ezcuM9",
+  [NILE_CHAIN_ID]: "TCJjTtzwRJYPapGTdyJdKcr7MqkngRRWQx",
+}
+
+const ENDPOINTS: Record<string, string> = {
+  [MAINNET_CHAIN_ID]: "https://api.trongrid.io",
+  [NILE_CHAIN_ID]: "https://api.nileex.io",
+}
+
+const ENDPOINT = ENDPOINTS[NETWORK]
+
 // ─── Simple logger ────────────────────────────────────────────────────────────
 
 function log(step: string, data?: unknown) {
@@ -26,7 +48,7 @@ function bigintReplacer(_key: string, value: unknown) {
 
 // ─── TRON address utilities ───────────────────────────────────────────────────
 
-const tronAddress = new TronWeb({ fullHost: "https://nile.trongrid.io" }).address;
+const tronAddress = new TronWeb({ fullHost: ENDPOINT }).address;
 
 function base58ToEvmHex(base58Addr: string): `0x${string}` {
   const tronHex = tronAddress.toHex(base58Addr);
@@ -38,14 +60,6 @@ function evmHexToBase58(evmHex: string): string {
 }
 
 // ─── TRON chain IDs ───────────────────────────────────────────────────────────
-
-const MAINNET_CHAIN_ID = "tron:0x2b6653dc"
-const NILE_CHAIN_ID="tron:0xcd8690dc"
-
-const TRON_CHAIN_IDS: Record<string, bigint> = {
-  [MAINNET_CHAIN_ID]: 728126428n, // MAINNET
-  [NILE_CHAIN_ID]: 3448148188n, // NILE
-};
 
 function getTronChainId(network: string): bigint {
   const id = TRON_CHAIN_IDS[network];
@@ -191,7 +205,7 @@ class TronExactClientScheme implements SchemeNetworkClient {
   constructor(
     private readonly account: ViemSignerAccount,
     private readonly tronWeb: TronWeb,
-    private readonly permit2ProxyAddress?: string,
+    private readonly permit2ProxyAddress: string,
   ) {}
 
   async createPaymentPayload(
@@ -283,7 +297,7 @@ class TronExactClientScheme implements SchemeNetworkClient {
     x402Version: number,
     requirements: PaymentRequirements,
   ): Promise<PaymentPayloadResult> {
-    const proxyBase58 = this.permit2ProxyAddress ?? process.env.TRON_PERMIT2_PROXY_ADDRESS;
+    const proxyBase58 = this.permit2ProxyAddress;
     if (!proxyBase58) {
       throw new Error(
         "x402ExactPermit2Proxy address not configured (set TRON_PERMIT2_PROXY_ADDRESS).",
@@ -384,7 +398,7 @@ const account = privateKeyToAccount(`0x${tronPrivateKey}` as `0x${string}`);
 // TronWeb with private key — used by the scheme to submit the one-time
 // approve(Permit2) transaction when the client lacks Permit2 allowance.
 const clientTronWeb = new TronWeb({
-  fullHost: process.env.TRON_FULL_HOST ?? "https://nile.trongrid.io",
+  fullHost: ENDPOINT,
   privateKey: tronPrivateKey,
   ...(process.env.TRON_PRO_API_KEY
     ? { headers: { "TRON-PRO-API-KEY": process.env.TRON_PRO_API_KEY } }
@@ -397,7 +411,9 @@ log("client ready", {
   serverUrl,
 });
 
-const scheme = new TronExactClientScheme(account, clientTronWeb);
+const tronPermitProxyAddress = SUN2_PERMIT[NETWORK]
+
+const scheme = new TronExactClientScheme(account, clientTronWeb, tronPermitProxyAddress);
 const client = new x402Client();
 client.register("tron:*", scheme);
 

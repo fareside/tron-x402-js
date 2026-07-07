@@ -73,9 +73,6 @@ if (!payTo) {
   process.exit(1);
 }
 
-// TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf is the real USDT on Nile (confirmed via /v1/accounts).
-// TXLAQ63Xg1NAzckPwKHvzw7CSEmLMEqcdj is the address in the spec but returns zero balance.
-const tokenAddress = process.env.TRON_TOKEN_ADDRESS ?? "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf";
 const tokenName = process.env.TRON_TOKEN_NAME ?? "Tether USD";
 const tokenVersion = process.env.TRON_TOKEN_VERSION ?? "1";
 const tokenDecimals = parseInt(process.env.TRON_TOKEN_DECIMALS ?? "6", 10);
@@ -86,7 +83,13 @@ const assetTransferMethod = (process.env.TRON_ASSET_TRANSFER_METHOD ?? "eip3009"
 const facilitatorUrl = process.env.FACILITATOR_URL ?? "http://localhost:4023";
 const MAINNET_CHAIN_ID = "tron:0x2b6653dc"
 const NILE_CHAIN_ID="tron:0xcd8690dc"
-const network: Network = NILE_CHAIN_ID;
+const network: Network = MAINNET_CHAIN_ID;
+
+const USDT_ADDRESSES = {
+  [NILE_CHAIN_ID]: "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf",
+  [MAINNET_CHAIN_ID]: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+} as Record<Network, string>
+const tokenAddress = USDT_ADDRESSES[network];
 
 // ─── x402 Resource Server Setup ───────────────────────────────────────────────
 
